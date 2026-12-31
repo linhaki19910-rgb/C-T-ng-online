@@ -108,9 +108,19 @@ html.full.wide .bar button,html.full.wide .bar select,html.full.wide .bar input{
 html.full.wide #mode,html.full.wide #nr,html.full.wide #nn,html.full.wide #rs,html.full.wide #ns{grid-column:1/-1}
 html.full.wide .bar #ob{max-width:none;flex:none;padding:6px 2px;font-size:12px;letter-spacing:0;box-shadow:0 2px 0 #5e0d07;border-width:1px}
 html.full.wide #nn{width:100%;font-size:13px;text-align:center}
-html.full.wide #nc,html.full.wide #nl{grid-column:1/-1}
+html.full.wide #nc,html.full.wide #nj,html.full.wide #nl{grid-column:1/-1}
 html.full.wide #ns{margin:0;font-size:12px;line-height:1.3}
 html.full.wide #b1 [hidden],html.full.wide #net [hidden]{display:none!important}
+/* ngang trên điện thoại: chữ nhỏ, bàn cờ tối đa */
+html.full.wide main{grid-template-columns:112px minmax(0,1fr) 112px;gap:3px 4px;padding:1px max(4px,env(safe-area-inset-right)) 1px max(4px,env(safe-area-inset-left))}
+html.full.wide.force main{padding:1px max(4px,env(safe-area-inset-bottom)) 1px max(4px,env(safe-area-inset-top))}
+html.full.wide #bd{border-radius:4px}
+html.full.wide #b1,html.full.wide #net:not([hidden]){gap:3px}
+html.full.wide .bar button,html.full.wide .bar select,html.full.wide .bar input{font-size:10.5px;min-height:30px;padding:2px;border-radius:5px}
+html.full.wide #nn{font-size:11px}
+html.full.wide .bar #ob{font-size:10px;padding:4px 0}
+html.full.wide .bar #ob::before{content:""}
+html.full.wide #st,html.full.wide #ns{font-size:10.5px}
 </style>
 </head>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&display=swap">
@@ -709,7 +719,7 @@ function draw(){
   const wide=isWide(),keepTilt=tilt;let sx=1;
   if(wide){
     tilt=false;
-    $('bd').setAttribute('viewBox','-24 -24 588 662');
+    $('bd').setAttribute('viewBox','-4 -10 548 626'); // cắt bớt viền gỗ để quân và ô to hơn
     $('pc').removeAttribute('transform');
   }else{
     $('pc').removeAttribute('transform');
