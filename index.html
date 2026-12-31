@@ -73,6 +73,28 @@ h1{font-family:"Playfair Display","Noto Serif",Georgia,serif;font-weight:900;fon
 @keyframes glow{50%{box-shadow:0 4px 0 #5e0d07,0 0 22px 6px rgba(255,196,60,.75)}}
 @media(prefers-reduced-motion:reduce){.bar #ob{animation:none}}
 html.full .bar #ob{font-size:.95rem;padding:9px 10px;flex:none}
+/* PC, máy tính bảng ngang khi toàn màn hình: bàn cờ ở giữa, nút gọn ở góc phải dưới */
+@media (orientation:landscape) and (min-height:601px){
+  html.full main{grid-template-columns:230px minmax(0,1fr) 230px;grid-template-rows:minmax(0,1fr) auto auto auto auto;column-gap:10px;row-gap:6px}
+  html.full #bw{grid-column:2;grid-row:1/-1}
+  html.full #st,html.full #b1,html.full #b2,html.full #net{grid-column:3;align-self:end}
+  html.full #st{grid-row:2;text-align:right;font-size:14px}
+  html.full #b1{grid-row:3}
+  html.full #b2{grid-row:4}
+  html.full #net{grid-row:5}
+  html.full .bar{justify-content:flex-end;align-content:flex-end;align-items:center;gap:5px}
+  html.full .bar button,html.full .bar select,html.full .bar input{font-size:13px;line-height:1.3;padding:5px 9px;height:auto}
+  html.full .bar #ob{font-size:13px;padding:7px 14px;margin:0;border-width:1px;box-shadow:0 2px 0 #5e0d07}
+  html.full #ns{text-align:right;font-size:13px}
+}
+/* xoay ngang khi điện thoại đang cầm dọc */
+html.full.force main{inset:auto;top:0;left:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);display:grid;grid-template-columns:minmax(0,1fr) 170px;grid-template-rows:1fr auto auto auto auto 1fr;column-gap:8px;padding:6px max(6px,env(safe-area-inset-bottom)) 6px max(6px,env(safe-area-inset-top))}
+html.full.force #bw{grid-column:1;grid-row:1/-1;height:100%;min-height:0;overflow:hidden}
+html.full.force #st{grid-column:2;grid-row:2;text-align:center}
+html.full.force .bar{grid-column:2;gap:4px}
+html.full.force .bar button,html.full.force .bar select,html.full.force .bar input{font-size:13px;padding:5px 8px}
+html.full.force .bar #ob{font-size:13px;padding:7px 10px}
+html.full.force #chk{font-size:5rem}
 </style>
 </head>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&display=swap">
@@ -82,13 +104,13 @@ html.full .bar #ob{font-size:.95rem;padding:9px 10px;flex:none}
 <p id="st" aria-live="polite"></p>
 <div id="ai" hidden><div id="msg" aria-live="polite"></div><div id="mt" role="img" aria-label="Cán cân thế trận đỏ và đen"><div id="mf"></div></div></div>
 <div id="bw"><div id="chk" role="alert"></div><svg id="bd" viewBox="-24 -24 588 648" aria-label="Bàn cờ tướng"><defs id="df"></defs><g id="pc"></g></svg></div>
-<div class="bar">
+<div class="bar" id="b1">
 <select id="mode" aria-label="Chế độ chơi">
 <option value="1">Máy: dễ</option><option value="2" selected>Máy: vừa</option><option value="3">Máy: khó</option><option value="4">Máy: siêu khó</option><option value="0">Hai người</option><option value="on" hidden>Chơi online</option>
 </select>
 <button id="try" hidden>Nghe thử tiếng chiếu</button><button id="pick" hidden>Dùng giọng của bạn</button><input id="vf" type="file" accept="audio/*" hidden><button id="undo">Đi lại</button><button id="new">Ván mới</button><button id="view">Đổi góc nhìn</button><button id="fs">⛶ Toàn màn hình</button><button id="rot">⟳ Xoay ngang</button><button id="mute" aria-pressed="false">🔊 Tắt âm</button>
 </div>
-<div class="bar"><button id="ob">Chơi online</button></div>
+<div class="bar" id="b2"><button id="ob">Chơi online</button></div>
 <div id="net" class="bar" hidden><button id="nr">Tìm phòng ngẫu nhiên</button><button id="nc">Tạo phòng</button><input id="nn" inputmode="numeric" maxlength="6" placeholder="Số phòng" aria-label="Số phòng"><button id="nj">Vào phòng</button><button id="nl">Rời phòng</button><button id="rs" hidden>Đầu hàng</button><p id="ns" aria-live="polite"></p></div>
 <section id="qr" aria-label="Ủng hộ">
 <strong>Ủng hộ tác giả</strong>
@@ -498,6 +520,7 @@ showMute();
 const root=document.documentElement;
 function setFull(on){
   root.classList.toggle('full',on);
+  if(!on)wantRot=false;
   if(!on)try{screen.orientation.unlock()}catch(e){}
   redraw();
   document.querySelector('main').style.background=on?'var(--bg)':'';
@@ -512,15 +535,25 @@ $('fs').onclick=async()=>{
 };
 for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)setFull(false)});
 // xoay ngang trên điện thoại
-function isWide(){return document.documentElement.classList.contains('full')&&innerWidth>innerHeight&&innerHeight<=600}
+let wantRot=false;
+function applyRot(){ // máy còn cầm dọc thì tự xoay giao diện 90 độ
+  const c=document.documentElement.classList;
+  c.toggle('force',wantRot&&c.contains('full')&&innerHeight>innerWidth);
+  $('rot').textContent=wantRot?'⟳ Xoay dọc':'⟳ Xoay ngang';
+}
+function isWide(){const c=document.documentElement.classList;return c.contains('full')&&(c.contains('force')||(innerWidth>innerHeight&&innerHeight<=600))}
 let resizeTimer;
-const redraw=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(draw,150)};
+const redraw=()=>{applyRot();clearTimeout(resizeTimer);resizeTimer=setTimeout(draw,150)};
 addEventListener('resize',redraw);addEventListener('orientationchange',redraw);
 $('rot').hidden=!(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600);
 $('rot').onclick=async()=>{
-  if(!document.documentElement.classList.contains('full'))await $('fs').onclick();
-  try{await screen.orientation.lock('landscape')}
-  catch(e){if(innerHeight>innerWidth)$('st').textContent='Hãy tắt khóa xoay và xoay ngang điện thoại.'}
+  const c=document.documentElement.classList;
+  // đang nằm ngang nhờ nút này thì bấm lần nữa để về dọc
+  wantRot=!wantRot;
+  if(wantRot){
+    if(!c.contains('full'))await $('fs').onclick();
+    try{await screen.orientation.lock('landscape')}catch(e){}
+  }else try{screen.orientation.unlock()}catch(e){}
   redraw();
 };
 function knock(at,freq,vol){
