@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cờ tướng</title>
+<title>Cờ tướng Online</title>
 <meta name="claude:search" content="Game cờ tướng (xiangqi, cờ Trung Hoa) chơi trên trình duyệt. Đấu với máy theo bốn mức độ hoặc hai người chung một thiết bị, có đi lại và báo chiếu. Bàn gỗ với quân tròn chữ Hán.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap">
 <style>
@@ -22,7 +22,7 @@ option{color:#000;background:#fff}
 g[tabindex]{cursor:pointer;outline:none}
 g[tabindex]:focus-visible rect{stroke:#0a58ca;stroke-width:4}
 .trail{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.flow{stroke-dasharray:10 9;animation:flow .7s linear infinite}
+.flow{stroke-dasharray:10 9;animation:flow .7s linear 4}
 @keyframes flow{to{stroke-dashoffset:-19}}
 @media(prefers-reduced-motion:reduce){.flow{animation:none}}
 #ai{margin:0 0 8px;padding:8px 10px;border:1px solid var(--ink);border-radius:6px;font-size:14px}
@@ -40,11 +40,45 @@ g[tabindex]:focus-visible rect{stroke:#0a58ca;stroke-width:4}
 #qr{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin:18px auto 8px;padding:14px;max-width:240px;border:1px solid #9a7443;border-radius:14px}
 #qrbox{width:200px;height:200px;display:flex;align-items:center;justify-content:center;background:#fff;color:#777;border-radius:8px;overflow:hidden}
 #qrbox img{width:100%;height:100%;object-fit:contain}
+/* toàn màn hình */
+html.full,html.full body{overflow:hidden}
+html.full main{position:fixed;inset:0;z-index:50;box-sizing:border-box;width:100%;max-width:none;height:100vh;height:100dvh;margin:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+html.full main h1,html.full #qr{display:none}
+html.full main>*{margin:0;flex:none}
+html.full #bw{flex:1 0 55%;min-height:0;width:100%}
+html.full #bd{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important}
+html.full .bar{justify-content:center;flex-wrap:wrap}
+@media (orientation:landscape){
+  html.full main{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,28vw);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:12px}
+  html.full #bw{grid-column:1;grid-row:1/-1;height:100%;min-height:0;overflow:hidden}
+  html.full #st{grid-column:2;grid-row:2;text-align:center}
+  html.full .bar{grid-column:2}
+}
+#rot[hidden]{display:none!important}
+@media (orientation:landscape) and (max-height:600px){
+  html.full main{grid-template-columns:minmax(0,1fr) 170px}
+  html.full #bd{border-radius:6px}
+  html.full .bar button,html.full .bar select,html.full .bar input{font-size:13px;padding:5px 8px;min-height:0}
+  html.full .bar{gap:4px}
+}
+/* cảm ứng gọn, không nháy xanh, không chọn nhầm chữ */
+button,select,#bd{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#bd{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;shape-rendering:geometricPrecision}
+h1{font-family:"Playfair Display","Noto Serif",Georgia,serif;font-weight:900;font-size:clamp(2.1rem,8vw,3rem);line-height:1.35;letter-spacing:.08em;text-transform:uppercase;text-align:center;color:var(--red);text-shadow:0 1px 0 #fff3d6,0 3px 6px rgba(74,42,10,.25)}
+:root[data-theme=dark] h1{color:#f0c778;text-shadow:0 3px 6px #000}
+/* nút chơi online nổi bật */
+.bar #ob{flex:1;max-width:420px;margin:4px auto;padding:13px 18px;font-weight:800;font-size:1.2rem;letter-spacing:.06em;text-transform:uppercase;color:#fff5d6;background:linear-gradient(180deg,#d8321f,#99180e);border:2px solid #f2c14e;border-radius:12px;box-shadow:0 4px 0 #5e0d07,0 6px 16px rgba(120,20,10,.35);animation:glow 1.8s ease-in-out 3}
+.bar #ob::before{content:"🌐 "}
+.bar #ob:active{transform:translateY(3px);box-shadow:0 1px 0 #5e0d07}
+@keyframes glow{50%{box-shadow:0 4px 0 #5e0d07,0 0 22px 6px rgba(255,196,60,.75)}}
+@media(prefers-reduced-motion:reduce){.bar #ob{animation:none}}
+html.full .bar #ob{font-size:.95rem;padding:9px 10px;flex:none}
 </style>
 </head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&display=swap">
 <body>
 <main>
-<h1>Cờ tướng</h1>
+<h1>Cờ tướng Online</h1>
 <p id="st" aria-live="polite"></p>
 <div id="ai" hidden><div id="msg" aria-live="polite"></div><div id="mt" role="img" aria-label="Cán cân thế trận đỏ và đen"><div id="mf"></div></div></div>
 <div id="bw"><div id="chk" role="alert"></div><svg id="bd" viewBox="-24 -24 588 648" aria-label="Bàn cờ tướng"><defs id="df"></defs><g id="pc"></g></svg></div>
@@ -52,7 +86,7 @@ g[tabindex]:focus-visible rect{stroke:#0a58ca;stroke-width:4}
 <select id="mode" aria-label="Chế độ chơi">
 <option value="1">Máy: dễ</option><option value="2" selected>Máy: vừa</option><option value="3">Máy: khó</option><option value="4">Máy: siêu khó</option><option value="0">Hai người</option><option value="on" hidden>Chơi online</option>
 </select>
-<button id="try" hidden>Nghe thử tiếng chiếu</button><button id="pick" hidden>Dùng giọng của bạn</button><input id="vf" type="file" accept="audio/*" hidden><button id="undo">Đi lại</button><button id="new">Ván mới</button><button id="view">Đổi góc nhìn</button>
+<button id="try" hidden>Nghe thử tiếng chiếu</button><button id="pick" hidden>Dùng giọng của bạn</button><input id="vf" type="file" accept="audio/*" hidden><button id="undo">Đi lại</button><button id="new">Ván mới</button><button id="view">Đổi góc nhìn</button><button id="fs">⛶ Toàn màn hình</button><button id="rot">⟳ Xoay ngang</button><button id="mute" aria-pressed="false">🔊 Tắt âm</button>
 </div>
 <div class="bar"><button id="ob">Chơi online</button></div>
 <div id="net" class="bar" hidden><button id="nr">Tìm phòng ngẫu nhiên</button><button id="nc">Tạo phòng</button><input id="nn" inputmode="numeric" maxlength="6" placeholder="Số phòng" aria-label="Số phòng"><button id="nj">Vào phòng</button><button id="nl">Rời phòng</button><button id="rs" hidden>Đầu hàng</button><p id="ns" aria-live="polite"></p></div>
@@ -388,7 +422,7 @@ const botTurn=()=>!over&&!red&&!['0','on'].includes($('mode').value);
 
 // âm thanh chiếu: trống, chiêng, kèn (tự tạo, không cần file) và giọng hô
 let ac=null;
-function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
+function unlockAudio(){try{if(typeof muted!=='undefined'&&muted)return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
 addEventListener('pointerdown',unlockAudio);addEventListener('keydown',unlockAudio);
 function tone(type,f0,f1,at,dur,vol,out){
   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
@@ -397,7 +431,7 @@ function tone(type,f0,f1,at,dur,vol,out){
   o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05);
 }
 function fanfare(){
-  if(!ac)return;
+  if(!ac||muted)return;
   const m=ac.createDynamicsCompressor();m.connect(ac.destination);
   const boost=ac.createGain();boost.gain.value=2.2;boost.connect(m);
   for(const t of[0,.18]){tone('sine',150,50,t,.22,1,boost);tone('square',220,80,t,.14,.35,boost)} // hai hồi trống ngắn, dứt trước khi đọc
@@ -408,6 +442,7 @@ let clip=null,src=null,timer=0,primed=false;
 const sp=window.speechSynthesis;sp?.getVoices(); // nạp danh sách giọng sớm
 addEventListener('pointerdown',()=>{if(primed||!sp)return;primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;sp.speak(u)});
 function speak(text){
+  if(muted)return;
   if(clip&&ac){ // phát bản ghi, khuếch đại cho lớn
     const g=ac.createGain(),c=ac.createDynamicsCompressor();g.gain.value=2.6;
     src=ac.createBufferSource();src.buffer=clip;src.connect(g);g.connect(c);c.connect(ac.destination);src.start();return;
@@ -449,6 +484,45 @@ $('vf').onchange=e=>{
 addEventListener('pointerdown',()=>{try{const d=localStorage.getItem(VKEY);if(d&&!clip)loadClip(d).catch(()=>{})}catch(e){}},{once:true});
 
 // tiếng gỗ: tiếng gõ ngắn từ nhiễu đã lọc, kèm độ trầm của mặt bàn
+// nút tắt âm, nhớ lựa chọn cho lần sau
+let muted=false;
+try{muted=localStorage.getItem('cotuong-tat-am')==='1'}catch(e){}
+function showMute(){$('mute').textContent=muted?'🔇 Bật âm':'🔊 Tắt âm';$('mute').setAttribute('aria-pressed',muted)}
+$('mute').onclick=()=>{
+  muted=!muted;showMute();
+  if(muted){window.speechSynthesis?.cancel();try{src?.stop()}catch(e){}ac?.suspend()}else unlockAudio();
+  try{localStorage.setItem('cotuong-tat-am',muted?'1':'0')}catch(e){}
+};
+showMute();
+// toàn màn hình: dùng API của trình duyệt, iPhone không hỗ trợ thì phủ kín bằng CSS
+const root=document.documentElement;
+function setFull(on){
+  root.classList.toggle('full',on);
+  if(!on)try{screen.orientation.unlock()}catch(e){}
+  redraw();
+  document.querySelector('main').style.background=on?'var(--bg)':'';
+  $('fs').textContent=on?'✕ Thu nhỏ':'⛶ Toàn màn hình';
+}
+$('fs').onclick=async()=>{
+  const on=!root.classList.contains('full');setFull(on);
+  try{
+    if(on)await(root.requestFullscreen||root.webkitRequestFullscreen)?.call(root);
+    else if(document.fullscreenElement||document.webkitFullscreenElement)await(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  }catch(e){} // bị chặn thì vẫn còn bố cục phủ kín
+};
+for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)setFull(false)});
+// xoay ngang trên điện thoại
+function isWide(){return document.documentElement.classList.contains('full')&&innerWidth>innerHeight&&innerHeight<=600}
+let resizeTimer;
+const redraw=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(draw,150)};
+addEventListener('resize',redraw);addEventListener('orientationchange',redraw);
+$('rot').hidden=!(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600);
+$('rot').onclick=async()=>{
+  if(!document.documentElement.classList.contains('full'))await $('fs').onclick();
+  try{await screen.orientation.lock('landscape')}
+  catch(e){if(innerHeight>innerWidth)$('st').textContent='Hãy tắt khóa xoay và xoay ngang điện thoại.'}
+  redraw();
+};
 function knock(at,freq,vol){
   const t=ac.currentTime+at,n=ac.sampleRate*.07|0,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(n*.12));
@@ -458,9 +532,26 @@ function knock(at,freq,vol){
   tone('sine',freq*.2,freq*.11,at,.09,vol*.2,ac.destination);
 }
 function moveSound(capture){
-  if(!ac)return;
+  if(!ac||muted)return;
   if(capture){knock(0,1500,2.6);knock(.07,900,3);knock(.13,2200,1.2)} // đập quân, rồi quân bị ăn lạch cạch
   else knock(0,1100,2);
+}
+function slide(from,to){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const el=$('men').querySelector(`[data-i="${to}"]`);if(!el)return;
+  const end=el.getAttribute('transform'),flip=online()&&!net.red,wide=isWide();
+  const xy=i=>{const k=flip?89-i:i,keep=tilt;if(wide)tilt=false;const p=P(X(k%9),Y(k/9|0));tilt=keep;return p};
+  const a=xy(from),b=xy(to),m=end.match(/^translate\(([^ ]+) ([^)]+)\)(.*)$/);if(!m)return;
+  const next=el.nextSibling;el.parentNode.appendChild(el); // nổi trên các quân khác khi đang đi
+  const t0=performance.now();
+  const step=now=>{
+    if(!el.isConnected)return;
+    const t=Math.min(1,Math.max(0,(now-t0)/180)),e=1-(1-t)**3;
+    el.setAttribute('transform',`translate(${a[0]+(b[0]-a[0])*e} ${a[1]+(b[1]-a[1])*e})${m[3]}`);
+    if(t<1)requestAnimationFrame(step);
+    else{el.setAttribute('transform',end);el.parentNode.insertBefore(el,next)}
+  };
+  step(t0);requestAnimationFrame(step);
 }
 function play(i,j,remote){
   if(online()&&!remote)net.conn?.send({t:'move',i,j,n:hist.length});
@@ -470,7 +561,7 @@ function play(i,j,remote){
   const k=B.join()+red;seen[k]=(seen[k]||0)+1;
   if(!moves(B,red).length)over=(red?'Đen':'Đỏ')+' thắng'+(inCheck(B,red)?' (chiếu bí)':' (hết nước đi)');
   else if(seen[k]>=3)over='Hòa do lặp lại thế cờ ba lần';
-  draw();
+  draw();slide(i,j);
   if(inCheck(B,red))announce(over?'Chiếu bí!':'Chiếu!');
   bot();
 }
@@ -502,7 +593,7 @@ function tap(i){
 const X=c=>30+c*60,Y=r=>30+r*60;
 // vân gỗ vẽ một lần bằng canvas
 function wood(w,h,base,n){
-  const cv=document.createElement('canvas');const k=Math.min(4,Math.max(3,Math.ceil(devicePixelRatio||1)));cv.width=w*k;cv.height=h*k;
+  const cv=document.createElement('canvas');const k=Math.min(3,Math.max(2,Math.ceil(devicePixelRatio||1)));cv.width=w*k;cv.height=h*k;
   const g=cv.getContext('2d');g.scale(k,k);g.fillStyle=base;g.fillRect(0,0,w,h);
   for(let i=0;i<n;i++){
     const y=Math.random()*h,a=Math.random()*9,f=.004+Math.random()*.012,ph=Math.random()*6;
@@ -566,8 +657,19 @@ function trail(i,j,color,flow){
 }
 function draw(){
   const focus=document.activeElement?.dataset?.i;
-  $('bd').setAttribute('viewBox',tilt?'-66 42 672 598':'-24 -24 588 662');
-  let s=boardArt();
+  const wide=isWide(),keepTilt=tilt;let sx=1;
+  if(wide){
+    tilt=false;
+    const w=$('bw').clientWidth,h=$('bw').clientHeight;
+    sx=Math.max(1,Math.min(1.5,(w/h||1)/(662/588))); // giãn bàn cờ, tối đa 1,5 lần
+    $('bd').setAttribute('viewBox',`${270-331*sx} 13 ${662*sx} 588`);
+    $('pc').setAttribute('transform',`translate(270 307) scale(${sx} 1) rotate(90) translate(-270 -307)`);
+  }else{
+    $('pc').removeAttribute('transform');
+    $('bd').setAttribute('viewBox',tilt?'-66 42 672 598':'-24 -24 588 662');
+  }
+  const upright=wide?` rotate(-90) scale(${1/sx} 1)`:''; // quân vẫn tròn, chữ đứng thẳng
+  let s='';
   const dots=sel===null?[]:moves(B,red).filter(m=>m[0]===sel).map(m=>m[1]);
   const last=hist.length?hist[hist.length-1].last:[];
   const chk=inCheck(B,red)?B.indexOf(red?'K':'k'):-1;
@@ -576,12 +678,17 @@ function draw(){
   for(let k=0;k<90;k++){
     const i=at_(k),p=B[i];
     const label=(p?VN[p.toLowerCase()]+(isRed(p)?' đỏ':' đen'):'trống')+`, hàng ${(i/9|0)+1} cột ${i%9+1}`;
-    s+=`<g data-i="${i}" transform="${at(X(k%9),Y(k/9|0))}" ${p||dots.includes(i)?'tabindex="0" role="button"':''} aria-label="${label}"><rect x="-29" y="-29" width="58" height="58" rx="8" fill="transparent"/>`;
+    s+=`<g data-i="${i}" transform="${at(X(k%9),Y(k/9|0))}${upright}" ${p||dots.includes(i)?'tabindex="0" role="button"':''} aria-label="${label}"><rect x="-29" y="-29" width="58" height="58" rx="8" fill="transparent"/>`;
     if(last.includes(i))s+=`<circle r="32" fill="#3f7a6c" fill-opacity=".12" stroke="#3f7a6c" stroke-width="2.2" stroke-opacity=".85"/>`;
     if(p)s+=i===sel?`<g transform="translate(0 -8)">${piece(p,'#1f6fb2')}</g>`:piece(p,i===chk?'#d81e10':'');
     s+='</g>';
   }
-  $('pc').innerHTML=s;
+  const key=`${tilt}|${upright}`;
+  if(!$('art')||$('art').dataset.key!==key){
+    $('pc').innerHTML=`<g id="art" data-key="${key}">${boardArt()}</g><g id="men"></g>`;
+  }
+  $('men').innerHTML=s;
+  tilt=keepTilt;
   if(focus!==undefined)$('pc').querySelector(`[data-i="${focus}"]`)?.focus();
   panel();
   $('rs').hidden=!(online()&&net.conn&&!over);armed=false;$('rs').textContent='Đầu hàng';
@@ -633,7 +740,7 @@ function leave(msg=''){
   net.job++;const p=net.peer;net.peer=net.conn=null;net.red=true;p?.destroy();say(msg);
 }
 // Dán đường link lấy TURN của Metered vào giữa hai dấu nháy (để trống thì dùng mặc định)
-const TURN_URL='';
+const TURN_URL='https://cotuongonline.metered.live/api/v1/turn/credentials?apiKey=7a7f91040d02103771e3e6c86060d67853b1';
 let peerOpts;
 async function getPeerOpts(){
   if(peerOpts||!TURN_URL)return peerOpts;
