@@ -694,14 +694,14 @@ function draw(){
   if(wide){
     tilt=false;
     const w=$('bw').clientWidth,h=$('bw').clientHeight;
-    sx=Math.max(1,Math.min(1.5,(w/h||1)/(662/588))); // giãn bàn cờ, tối đa 1,5 lần
-    $('bd').setAttribute('viewBox',`${270-331*sx} 13 ${662*sx} 588`);
-    $('pc').setAttribute('transform',`translate(270 307) scale(${sx} 1) rotate(90) translate(-270 -307)`);
+    sx=Math.max(1,Math.min(1.6,(w/h||1)/(588/662))); // giãn ngang, đỏ vẫn ở dưới như khi cầm dọc
+    $('bd').setAttribute('viewBox',`${270-294*sx} -24 ${588*sx} 662`);
+    $('pc').setAttribute('transform',`translate(270 0) scale(${sx} 1) translate(-270 0)`);
   }else{
     $('pc').removeAttribute('transform');
     $('bd').setAttribute('viewBox',tilt?'-66 42 672 598':'-24 -24 588 662');
   }
-  const upright=wide?` rotate(-90) scale(${1/sx} 1)`:''; // quân vẫn tròn, chữ đứng thẳng
+  const upright=wide?` scale(${1/sx} 1)`:''; // quân vẫn tròn, chữ đứng thẳng
   let s='';
   const dots=sel===null?[]:moves(B,red).filter(m=>m[0]===sel).map(m=>m[1]);
   const last=hist.length?hist[hist.length-1].last:[];
